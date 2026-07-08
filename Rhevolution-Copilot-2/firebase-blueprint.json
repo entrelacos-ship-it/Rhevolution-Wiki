@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Document": {
+      "title": "Document",
+      "description": "A document uploaded and processed in the system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "date": { "type": "string" },
+        "size": { "type": "string" },
+        "status": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "status", "userId", "createdAt"]
+    },
+    "KnowledgeGap": {
+      "title": "KnowledgeGap",
+      "description": "An unanswered question or gap in the knowledge base.",
+      "type": "object",
+      "properties": {
+        "topic": { "type": "string" },
+        "tag": { "type": "string" },
+        "count": { "type": "integer" },
+        "status": { "type": "string" },
+        "statusColor": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["topic", "tag", "count", "status", "userId"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A message in a chat conversation.",
+      "type": "object",
+      "properties": {
+        "sender": { "type": "string" },
+        "text": { "type": "string" },
+        "citation": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["sender", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/documents/{documentId}": {
+      "schema": "Document",
+      "description": "Documents uploaded by the user"
+    },
+    "/users/{userId}/knowledge_gaps/{gapId}": {
+      "schema": "KnowledgeGap",
+      "description": "Knowledge gaps tracked for the user"
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Chat messages sent in the assistant chat"
+    }
+  }
+}

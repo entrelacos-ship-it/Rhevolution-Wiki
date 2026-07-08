@@ -1,0 +1,1 @@
+sed -i '/const \[uploadingFiles, setUploadingFiles\] = useState(\[/i \  const [docs, setDocs] = useState(INITIAL_DOCS);\n  const handleDocClick = (id: string) => {\n    setDocs(prev => prev.map(d => ({\n      ...d,\n      active: d.id === id\n    })));\n  };' src/App.tsx

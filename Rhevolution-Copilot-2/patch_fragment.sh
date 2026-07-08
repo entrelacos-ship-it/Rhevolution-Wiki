@@ -1,0 +1,1 @@
+sed -i 's/<div className="bg-white w-\[850px\] shadow-lg border border-slate-200 flex flex-col relative z-0 min-h-full">/<>\n            <div className="bg-white w-\[850px\] shadow-lg border border-slate-200 flex flex-col relative z-0 min-h-full">/g' src/App.tsx

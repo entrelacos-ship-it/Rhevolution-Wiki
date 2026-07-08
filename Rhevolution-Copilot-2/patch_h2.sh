@@ -1,0 +1,1 @@
+sed -i 's/<h2 className="font-semibold text-slate-800 text-sm truncate">Manual_Financeiro_v2.pdf<\/h2>/<h2 className="font-semibold text-slate-800 text-sm truncate">{activeDoc ? activeDoc.name : "Nenhum documento selecionado"}<\/h2>/g' src/App.tsx

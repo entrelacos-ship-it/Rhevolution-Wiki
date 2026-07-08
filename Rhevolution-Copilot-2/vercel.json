@@ -1,0 +1,16 @@
+{
+  "buildCommand": "vite build",
+  "installCommand": "npm install",
+  "framework": null,
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.js": {
+      "memory": 512,
+      "maxDuration": 60
+    }
+  },
+  "routes": [
+    { "src": "/api/(.*)", "dest": "api/index.js" },
+    { "src": "/(.*)", "dest": "api/index.js" }
+  ]
+}

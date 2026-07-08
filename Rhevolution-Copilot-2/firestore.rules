@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDocument(doc) {
+      return doc.id is string && doc.id.size() <= 128 &&
+             doc.name is string && doc.name.size() <= 256 &&
+             doc.status is string && doc.status.size() <= 64 &&
+             doc.userId == request.auth.uid &&
+             doc.createdAt is string && doc.createdAt.size() <= 64;
+    }
+
+    function isValidKnowledgeGap(gap) {
+      return gap.topic is string && gap.topic.size() <= 512 &&
+             gap.tag is string && gap.tag.size() <= 128 &&
+             gap.count is int &&
+             gap.status is string && gap.status.size() <= 64 &&
+             gap.userId == request.auth.uid;
+    }
+
+    function isValidChatMessage(msg) {
+      return msg.sender is string && (msg.sender == 'user' || msg.sender == 'bot') &&
+             msg.text is string && msg.text.size() <= 10000 &&
+             msg.createdAt is string && msg.createdAt.size() <= 64;
+    }
+
+    // Collection matches
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /documents/{documentId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(documentId) && isValidDocument(incoming());
+        allow update: if isOwner(userId) && isValidId(documentId) && isValidDocument(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /knowledge_gaps/{gapId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(gapId) && isValidKnowledgeGap(incoming());
+        allow update: if isOwner(userId) && isValidId(gapId) && isValidKnowledgeGap(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId);
+      }
+
+      match /messages/{messageId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) && isValidChatMessage(incoming());
+        allow update, delete: if false; // Messages are immutable
+      }
+    }
+  }
+}
